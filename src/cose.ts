@@ -2,12 +2,17 @@ import { plain, toBase64Url } from "./base64url.ts";
 import type { CborValue } from "./cbor.ts";
 import { WebAuthnError } from "./errors.ts";
 
+/** COSE algorithm identifiers supported when verifying credential signatures. */
 export const algorithms = { ES256: -7, ES384: -35, ES512: -36, EdDSA: -8, RS256: -257, PS256: -37 } as const;
 
+/** One of the supported COSE algorithm identifiers. */
 export type CoseAlgorithm = (typeof algorithms)[keyof typeof algorithms];
 
+/** Imported public key and its signature verification function. */
 export interface PublicKey {
+	/** COSE algorithm used by this key. */
 	algorithm: CoseAlgorithm;
+	/** Verify a signature over the supplied bytes. */
 	verify(signature: Uint8Array, data: Uint8Array): Promise<boolean>;
 }
 
@@ -23,6 +28,7 @@ function bytesOf(map: Map<CborValue, CborValue>, key: number): Uint8Array {
 	return value;
 }
 
+/** Convert a DER encoded ECDSA signature to fixed width raw signature bytes. */
 export function derToRaw(signature: Uint8Array, size: number): Uint8Array {
 	const invalid = () => new WebAuthnError("invalid-signature", "Signature is not valid DER.");
 	let position = 0;
@@ -66,6 +72,7 @@ export function derToRaw(signature: Uint8Array, size: number): Uint8Array {
 	return raw;
 }
 
+/** Import a COSE public key for signature verification. */
 export async function importPublicKey(cose: CborValue): Promise<PublicKey> {
 	if (!(cose instanceof Map)) throw new WebAuthnError("invalid-key", "Public key is not a COSE key.");
 

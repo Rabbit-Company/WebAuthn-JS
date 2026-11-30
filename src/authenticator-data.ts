@@ -1,19 +1,30 @@
 import { decodeCborPrefix, type CborValue } from "./cbor.ts";
 import { WebAuthnError } from "./errors.ts";
 
+/** Bit masks used by the WebAuthn authenticator data flags byte. */
 export const flags = { userPresent: 0x01, userVerified: 0x04, backupEligible: 0x08, backedUp: 0x10, attestedCredential: 0x40, extensions: 0x80 } as const;
 
+/** Parsed fields from a WebAuthn authenticator data structure. */
 export interface AuthenticatorData {
+	/** SHA-256 hash of the relying party ID. */
 	rpIdHash: Uint8Array;
+	/** Whether the authenticator confirmed user presence. */
 	userPresent: boolean;
+	/** Whether the authenticator verified the user. */
 	userVerified: boolean;
+	/** Whether the credential can be backed up. */
 	backupEligible: boolean;
+	/** Whether the credential is currently backed up. */
 	backedUp: boolean;
+	/** Signature counter reported by the authenticator. */
 	signCount: number;
+	/** Attested credential data, when the response contains it. */
 	credential: { aaguid: Uint8Array; id: Uint8Array; publicKey: CborValue; publicKeyBytes: Uint8Array } | null;
+	/** Decoded authenticator extensions, when present. */
 	extensions: CborValue | null;
 }
 
+/** Parse authenticator data and reject malformed fields or trailing bytes. */
 export function parseAuthenticatorData(data: Uint8Array): AuthenticatorData {
 	const invalid = (message: string) => new WebAuthnError("invalid-response", `Invalid authenticator data: ${message}`);
 	if (data.length < 37) throw invalid("too short");

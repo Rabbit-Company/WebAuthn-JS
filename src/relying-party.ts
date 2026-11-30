@@ -17,23 +17,37 @@ import type {
 	UserVerification,
 } from "./types.ts";
 
+/** Configuration shared by registration and authentication. */
 export interface WebAuthnOptions {
+	/** Domain that identifies the relying party, without a scheme or port. */
 	rpId: string;
+	/** Name shown to users during registration. */
 	rpName: string;
+	/** Allowed origins for credential responses, including their schemes. */
 	origins: string[];
+	/** Browser request timeout in milliseconds. Defaults to 120000. */
 	timeout?: number;
 }
 
+/** Inputs used to create browser registration options. */
 export interface RegistrationOptionsInput {
+	/** User identity. A string ID must already be base64url encoded. */
 	user: { id: Uint8Array | string; name: string; displayName?: string };
+	/** Existing credentials that the browser should avoid registering again. */
 	excludeCredentials?: { id: string; transports?: Transport[] }[];
+	/** Whether the authenticator must verify the user. Defaults to preferred. */
 	userVerification?: UserVerification;
+	/** Whether the credential should be discoverable. Defaults to discouraged. */
 	residentKey?: ResidentKey;
+	/** Restrict registration to a platform or roaming authenticator. */
 	authenticatorAttachment?: "platform" | "cross-platform";
 }
 
+/** Inputs used to create browser authentication options. */
 export interface AuthenticationOptionsInput {
+	/** Credentials the browser may use. Omit to allow discoverable credentials. */
 	allowCredentials?: { id: string; transports?: Transport[] }[];
+	/** Whether the authenticator must verify the user. Defaults to preferred. */
 	userVerification?: UserVerification;
 }
 
@@ -64,12 +78,22 @@ async function sha256(data: Uint8Array): Promise<Uint8Array> {
 	return new Uint8Array(await crypto.subtle.digest("SHA-256", plain(data)));
 }
 
+/** Creates WebAuthn challenges and verifies registration and authentication responses. */
 export class WebAuthn {
+	/** Domain that identifies this relying party. */
 	readonly rpId: string;
+	/** Name shown to users during registration. */
 	readonly rpName: string;
+	/** Origins accepted when verifying browser responses. */
 	readonly origins: ReadonlySet<string>;
+	/** Browser request timeout in milliseconds. */
 	readonly timeout: number;
 
+	/**
+	 * Create a relying party with its domain, display name, and allowed origins.
+	 *
+	 * @param options Settings shared by registration and authentication.
+	 */
 	constructor(options: WebAuthnOptions) {
 		if (!options.rpId || options.rpId.includes("/") || options.rpId.includes(":"))
 			throw new WebAuthnError("invalid-options", "rpId must be a domain without scheme or port.");
@@ -81,6 +105,14 @@ export class WebAuthn {
 		this.timeout = options.timeout ?? 120_000;
 	}
 
+	/**
+	 * Create registration options and a fresh challenge for one user.
+	 *
+	 * Keep the challenge until calling {@link verifyRegistration}.
+	 *
+	 * @param input User identity and optional authenticator preferences.
+	 * @returns Browser options and the challenge to verify later.
+	 */
 	registrationOptions(input: RegistrationOptionsInput): { options: CreationOptionsJSON; challenge: string } {
 		const challenge = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
 		const userId = typeof input.user.id === "string" ? input.user.id : toBase64Url(input.user.id);
@@ -108,6 +140,14 @@ export class WebAuthn {
 		};
 	}
 
+	/**
+	 * Create authentication options and a fresh challenge.
+	 *
+	 * Keep the challenge until calling {@link verifyAuthentication}.
+	 *
+	 * @param input Allowed credentials and optional user verification preference.
+	 * @returns Browser options and the challenge to verify later.
+	 */
 	authenticationOptions(input: AuthenticationOptionsInput = {}): { options: RequestOptionsJSON; challenge: string } {
 		const challenge = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
 
@@ -123,6 +163,17 @@ export class WebAuthn {
 		};
 	}
 
+	/**
+	 * Verify a registration response against the saved challenge and relying party settings.
+	 *
+	 * Save the returned credential for future authentication checks.
+	 * Attestation statements are not verified.
+	 *
+	 * @param response JSON response returned by the browser registration helper.
+	 * @param expected Saved challenge and optional user verification requirement.
+	 * @returns Credential data to store for future authentication checks.
+	 * @throws {WebAuthnError} If the response fails validation.
+	 */
 	async verifyRegistration(response: RegistrationResponseJSON, expected: { challenge: string; userVerification?: UserVerification }): Promise<Credential> {
 		if (!response || response.type !== "public-key" || !response.response)
 			throw new WebAuthnError("invalid-response", "Response is not a public key credential.");
@@ -164,6 +215,26 @@ export class WebAuthn {
 		};
 	}
 
+	/**
+	 * Verify an authentication response using the saved challenge and credential.
+	 *
+	 * Persist the returned signature counter when verification succeeds.
+	 *
+	 * @param response JSON response returned by the browser authentication helper.
+	 * @param expected Saved challenge, stored credential, and optional verification requirements.
+	 * @returns Authentication details including the new signature counter.
+	 * @throws {WebAuthnError} If the response fails validation.
+	 *
+	 * @example
+	 * ```ts
+	 * const result = await webauthn.verifyAuthentication(response, {
+	 *   challenge,
+	 *   credential,
+	 * });
+	 * credential.signCount = result.signCount;
+	 * // Save the updated credential in your database.
+	 * ```
+	 */
 	async verifyAuthentication(
 		response: AuthenticationResponseJSON,
 		expected: { challenge: string; credential: StoredCredential; userVerification?: UserVerification; userHandle?: string },
@@ -202,6 +273,7 @@ export class WebAuthn {
 		};
 	}
 
+	/** Check the browser response type, challenge, and origin. */
 	private checkClientData(bytes: Uint8Array, type: "webauthn.create" | "webauthn.get", challenge: string): void {
 		let data: Record<string, unknown>;
 		try {
@@ -219,6 +291,7 @@ export class WebAuthn {
 		if (data.crossOrigin === true) throw new WebAuthnError("origin-mismatch", "Cross origin requests are not allowed.");
 	}
 
+	/** Check the relying party hash, user presence, and user verification. */
 	private async checkAuthenticatorData(data: ReturnType<typeof parseAuthenticatorData>, userVerification: UserVerification = "preferred"): Promise<void> {
 		if (!equalBytes(data.rpIdHash, await sha256(new TextEncoder().encode(this.rpId))))
 			throw new WebAuthnError("rp-mismatch", "Credential belongs to another relying party.");

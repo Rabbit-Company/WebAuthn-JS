@@ -1,3 +1,4 @@
+/** Encode bytes as unpadded base64url text. */
 export function toBase64Url(bytes: Uint8Array | ArrayBuffer): string {
 	const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
 	let binary = "";
@@ -6,6 +7,7 @@ export function toBase64Url(bytes: Uint8Array | ArrayBuffer): string {
 	return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** Decode base64url text and reject malformed input. */
 export function fromBase64Url(text: string): Uint8Array {
 	if (typeof text !== "string" || !/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new TypeError("Value is not base64url.");
 
@@ -14,6 +16,7 @@ export function fromBase64Url(text: string): Uint8Array {
 	return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
 }
 
+/** Compare two byte arrays without returning early for different byte values. */
 export function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
 	if (a.length !== b.length) return false;
 
@@ -23,6 +26,7 @@ export function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
 	return difference === 0;
 }
 
+/** Join byte arrays in the order supplied. */
 export function concatBytes(...parts: Uint8Array[]): Uint8Array {
 	const result = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
 	let offset = 0;
@@ -34,6 +38,7 @@ export function concatBytes(...parts: Uint8Array[]): Uint8Array {
 	return result;
 }
 
+/** Copy bytes into an array backed by a regular ArrayBuffer. */
 export function plain(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 	return new Uint8Array(bytes);
 }

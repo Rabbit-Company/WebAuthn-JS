@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] - 2026-11-30
+
+### Documentation
+
+- Added module documentation for the server and browser JSR entry points.
+- Documented exported APIs, options, responses and credential fields.
+- Added examples for registration, authentication and saving the updated signature counter.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

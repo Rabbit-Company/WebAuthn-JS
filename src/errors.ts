@@ -1,3 +1,4 @@
+/** Reason a registration or authentication response was rejected. */
 export type WebAuthnErrorCode =
 	| "invalid-response"
 	| "invalid-options"
@@ -14,7 +15,14 @@ export type WebAuthnErrorCode =
 	| "invalid-signature"
 	| "counter-regressed";
 
+/** Error raised when WebAuthn options or responses fail validation. */
 export class WebAuthnError extends Error {
+	/**
+	 * Create an error with a stable code and a readable message.
+	 *
+	 * @param code Machine readable reason for the failure.
+	 * @param message Description of the failed check.
+	 */
 	constructor(
 		readonly code: WebAuthnErrorCode,
 		message: string,

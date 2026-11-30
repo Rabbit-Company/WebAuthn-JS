@@ -1,5 +1,6 @@
 import { WebAuthnError } from "./errors.ts";
 
+/** Values supported by the CBOR decoder. */
 export type CborValue = number | bigint | string | boolean | null | undefined | Uint8Array | CborValue[] | Map<CborValue, CborValue>;
 
 const MAX_DEPTH = 16;
@@ -8,6 +9,7 @@ function fail(message: string): never {
 	throw new WebAuthnError("invalid-response", `Invalid CBOR: ${message}`);
 }
 
+/** Decode one CBOR value and return its end offset. */
 export function decodeCborPrefix(bytes: Uint8Array, offset = 0): { value: CborValue; end: number } {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	let position = offset;
@@ -116,6 +118,7 @@ function halfFloat(bits: number): number {
 	return sign * 2 ** (exponent - 15) * (1 + fraction / 1024);
 }
 
+/** Decode exactly one CBOR value and reject trailing bytes. */
 export function decodeCbor(bytes: Uint8Array): CborValue {
 	const { value, end } = decodeCborPrefix(bytes);
 	if (end !== bytes.length) fail("unexpected data after the value");

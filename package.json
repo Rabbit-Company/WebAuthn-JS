@@ -1,6 +1,6 @@
 {
 	"name": "@rabbit-company/webauthn",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "WebAuthn registration and authentication for servers and browsers",
 	"main": "./module/webauthn.js",
 	"types": "./module/webauthn.d.ts",
