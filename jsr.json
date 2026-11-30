@@ -1,0 +1,11 @@
+{
+	"name": "@rabbit-company/webauthn",
+	"version": "1.0.0",
+	"exports": {
+		".": "./src/webauthn.ts",
+		"./browser": "./src/browser.ts"
+	},
+	"publish": {
+		"include": ["LICENSE", "README.md", "src/**/*.ts"]
+	}
+}
