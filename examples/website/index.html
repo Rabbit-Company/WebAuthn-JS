@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content="Test passkeys and security keys in your browser with @rabbit-company/webauthn." />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+		/>
+		<title>WebAuthn</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<header>
+			<h1>WebAuthn</h1>
+			<p>
+				Register a passkey or security key and sign in with it, using
+				<a href="https://www.npmjs.com/package/@rabbit-company/webauthn" target="_blank" rel="noopener">@rabbit-company/webauthn</a>.
+			</p>
+			<p class="note">
+				This page plays both parts: your browser talks to the authenticator, and the library checks the answer the way a server would. In a real app, create the
+				challenge and verify the response on your server. Nothing leaves this page, and the public keys are kept in this browser.
+			</p>
+			<p class="links"><a href="https://github.com/Rabbit-Company/WebAuthn-JS" target="_blank" rel="noopener">Source on GitHub</a></p>
+		</header>
+
+		<main>
+			<p id="unsupported" class="error" hidden>This browser does not support WebAuthn. Open the page over https in a current browser.</p>
+
+			<section>
+				<h2>Register</h2>
+				<form id="register">
+					<label>
+						Username
+						<input name="username" autocomplete="off" maxlength="64" required />
+					</label>
+					<label>
+						User verification
+						<select name="userVerification">
+							<option value="preferred">Preferred</option>
+							<option value="required">Required</option>
+							<option value="discouraged">Discouraged</option>
+						</select>
+					</label>
+					<label>
+						Discoverable credential
+						<select name="residentKey">
+							<option value="preferred">Preferred</option>
+							<option value="required">Required</option>
+							<option value="discouraged">Discouraged</option>
+						</select>
+					</label>
+					<label>
+						Authenticator
+						<select name="attachment">
+							<option value="">Any</option>
+							<option value="platform">This device</option>
+							<option value="cross-platform">Security key or phone</option>
+						</select>
+					</label>
+					<button type="submit">Register</button>
+				</form>
+			</section>
+
+			<section>
+				<h2>Sign in</h2>
+				<form id="signin">
+					<label>
+						Credential
+						<select name="credential"></select>
+					</label>
+					<label>
+						User verification
+						<select name="userVerification">
+							<option value="preferred">Preferred</option>
+							<option value="required">Required</option>
+							<option value="discouraged">Discouraged</option>
+						</select>
+					</label>
+					<button type="submit">Sign in</button>
+				</form>
+			</section>
+
+			<section id="result" hidden>
+				<h2 id="result-title"></h2>
+				<ul id="checks"></ul>
+				<details>
+					<summary>Options and response</summary>
+					<pre id="raw"></pre>
+				</details>
+			</section>
+
+			<section>
+				<h2>Saved credentials</h2>
+				<p id="empty">No credentials yet. Register one above.</p>
+				<ul id="saved"></ul>
+			</section>
+		</main>
+
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

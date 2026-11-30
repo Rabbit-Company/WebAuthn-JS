@@ -1,0 +1,58 @@
+{
+	"name": "@rabbit-company/webauthn",
+	"version": "1.0.0",
+	"description": "WebAuthn registration and authentication for servers and browsers",
+	"main": "./module/webauthn.js",
+	"types": "./module/webauthn.d.ts",
+	"exports": {
+		".": {
+			"types": "./module/webauthn.d.ts",
+			"default": "./module/webauthn.js"
+		},
+		"./browser": {
+			"types": "./module/browser.d.ts",
+			"default": "./module/browser.js"
+		}
+	},
+	"typesVersions": {
+		"*": {
+			"browser": [
+				"./module/browser.d.ts"
+			]
+		}
+	},
+	"type": "module",
+	"sideEffects": false,
+	"homepage": "https://github.com/Rabbit-Company/WebAuthn-JS",
+	"funding": "https://rabbit-company.com/donation",
+	"author": "Rabbit Company <info@rabbit-company.com>",
+	"license": "MIT",
+	"private": false,
+	"scripts": {
+		"build": "bun run build.ts",
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"build:website": "bun run examples/website/build.ts"
+	},
+	"files": [
+		"module/*.js",
+		"module/*.d.ts"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Rabbit-Company/WebAuthn-JS.git"
+	},
+	"keywords": [
+		"webauthn",
+		"fido2",
+		"passkey",
+		"security-key",
+		"yubikey",
+		"authentication",
+		"2fa"
+	],
+	"devDependencies": {
+		"@types/bun": "latest",
+		"typescript": "^5.9.3"
+	}
+}
