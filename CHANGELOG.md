@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0] - 2026-12-25
+
+### Added
+
+- `registerWithExtensions` and `authenticateWithExtensions` browser helpers that pass client extensions such as PRF, credProps or largeBlob to the browser and return the raw extension outputs next to the JSON response.
+- `extensionResultsJSON`, which turns extension outputs into JSON that is safe to send to a server.
+
+### Fixed
+
+- `register` and `authenticate` now fill `clientExtensionResults` with what the browser returned instead of always sending an empty object. PRF results are always left out of the JSON, because they are secrets that must stay on the device.
+- `isSupported` now returns false outside a secure context, where WebAuthn cannot work.
+
 ## [1.0.1] - 2026-11-30
 
 ### Documentation

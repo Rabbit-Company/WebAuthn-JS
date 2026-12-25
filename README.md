@@ -42,6 +42,20 @@ const assertion = await authenticate(requestOptionsFromServer);
 
 Both functions take the JSON options the server created and return JSON that can be sent back as it is.
 
+### Extensions
+
+`registerWithExtensions` and `authenticateWithExtensions` pass client extensions to the browser and return the raw outputs next to the JSON response. Use them for PRF, for example to derive an encryption key from a passkey.
+
+```ts
+import { authenticateWithExtensions } from "@rabbit-company/webauthn/browser";
+
+const salt = crypto.getRandomValues(new Uint8Array(32));
+const { response, extensions } = await authenticateWithExtensions(requestOptionsFromServer, { prf: { eval: { first: salt } } });
+const secret = extensions.prf?.results?.first;
+```
+
+The JSON response still goes to the server as it is. Its `clientExtensionResults` never contain PRF results, so the secret stays on the device. `isSupported()` tells whether the current page can use WebAuthn at all, which needs https or `localhost`.
+
 ## Demo
 
 [webauthn.rabbit-company.com](https://webauthn.rabbit-company.com) registers a passkey or security key and signs in with it, and lists every check the library makes. The page runs the server side in the browser for the demo. In a real app, create challenges and verify responses on your server.
